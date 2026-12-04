@@ -1,4 +1,5 @@
 from flask import Flask
+from connect import connect
 
 app = Flask(__name__)
 
@@ -8,8 +9,11 @@ def hello_world():
 
 @app.get('/login')
 def login_get():
+    connect()
     return "get login sucessful"
 
 @app.post('/login')
 def login_post():
     return "post login sucessful"
+
+
