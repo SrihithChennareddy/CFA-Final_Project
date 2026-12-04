@@ -11,3 +11,10 @@ cursor.execute("""
                )
                """)
 
+def PutHighScores(name, score):
+    cursor.execute("""
+        INSERT INTO highscores (name, score)
+        VALUES (?, ?)
+        ON CONFLICT(name)
+        DO UPDATE SET score = MAX(score, excluded.score)
+    """, (name, score))
