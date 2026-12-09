@@ -18,3 +18,16 @@ def PutHighScores(name, score):
         ON CONFLICT(name)
         DO UPDATE SET score = MAX(score, excluded.score)
     """, (name, score))
+
+def ReadHighScores():
+    cursor.execute("""
+        SELECT name, score
+        FROM highscores
+        ORDER BY score DESC
+    """)
+    return cursor.fetchall()
+
+def DeleteHighScores():
+    cursor.execute("""
+        DELETE FROM highscores
+    """)
