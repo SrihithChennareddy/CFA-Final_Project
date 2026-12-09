@@ -1,7 +1,8 @@
-from flask import Flask
-from connect import connect
+from countries import ReadRandomCountry
+from countries import ReadCountryDetails
 
-app = Flask(__name__)
+connection = connect()
+cursor = connection.cursor()
 
 @app.route("/")
 def hello_world():
@@ -16,11 +17,17 @@ def login_get():
 def login_post():
     return "post login sucessful"
 
-#
+##
 
 @app.post('/start')
 def start_post():
-    return "post start successful"
+    target = ReadRandomCountry()
+    cursor.execute("DELETE FROM session")
+    cursor.execute("INSERT INTO session (guesses, score) VALUES (5, 1000)")
+    connection.commit()
+    return "Your Game has Started! Max guesses: 5. Starting score: 1000. Hint: " + target[4]
+
+##
 
 @app.get('/status')
 def status_get():
@@ -30,9 +37,15 @@ def status_get():
 def exit_delete():
     return "delete exit sucecssful"
 
+##
+
 @app.post('/guess')
 def guess_post():
-    return "post guess successful"
+    guessed = "FR"
+    result = ReadCountryDetails(guessed)
+    return "Your guess: " + str(result)
+
+##
 
 @app.put('/highscore')
 def highscore_put():
