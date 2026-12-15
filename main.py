@@ -1,8 +1,11 @@
+from flask import Flask
+app = Flask(__name__)
+
 from countries import ReadRandomCountry
 from countries import ReadCountryDetails
 
-connection = connect()
-cursor = connection.cursor()
+#connection = connect()
+#cursor = connection.cursor()
 
 @app.route("/")
 def hello_world():
@@ -10,7 +13,7 @@ def hello_world():
 
 @app.get('/login')
 def login_get():
-    connect()
+    #connect()
     return "get login sucessful"
 
 @app.post('/login')
@@ -18,15 +21,20 @@ def login_post():
     return "post login sucessful"
 
 ##
+target = ReadRandomCountry()
+guesses = []
+score = 1000
 
 @app.post('/start')
 def start_post():
     target = ReadRandomCountry()
-    cursor.execute("DELETE FROM session")
-    cursor.execute("INSERT INTO session (guesses, score) VALUES (5, 1000)")
-    connection.commit()
-    return "Your Game has Started! Max guesses: 5. Starting score: 1000. Hint: " + target[4]
+    #cursor.execute("DELETE FROM session")
+    #cursor.execute("INSERT INTO session (guesses, score) VALUES (5, 1000)")
+    guesses = [
 
+    ]
+    score = 1000
+    return "Your Country Hint: " + target[4]
 ##
 
 @app.get('/status')
@@ -39,11 +47,15 @@ def exit_delete():
 
 ##
 
-@app.post('/guess')
-def guess_post():
-    guessed = "FR"
-    result = ReadCountryDetails(guessed)
-    return "Your guess: " + str(result)
+@app.post('/guess/<string:countryCode>')
+def guess_post(countryCode):
+    result = ReadCountryDetails(countryCode)
+    if (result[0] == target[0]):
+        return "You have won the game!"
+    else:
+        latitude = target[2] - result[2]
+        longitude = target[1] - result [1]
+        return "You're " + str(latitude) + " latitude and " + str(longitude) + " longitude away from the target country!"
 
 ##
 
